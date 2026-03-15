@@ -77,48 +77,54 @@ const TOOLS = [
       required: ["city"],
     },
   },
-  // 5. POI 关键词搜索
+  // 5. POI 关键词搜索（搜索 2.0，v5）
   {
     name: "maps_text_search",
-    description: "根据关键词搜索 POI（兴趣点），如餐厅、加油站、景点等。",
+    description: "根据关键词搜索 POI（兴趣点），如餐厅、加油站、景点等。（搜索POI 2.0，v5接口）",
     inputSchema: {
       type: "object",
       properties: {
         keywords: { type: "string", description: '搜索关键词，如"北京大学"、"附近的咖啡"' },
-        city: { type: "string", description: "（可选）限定搜索的城市，城市名或 adcode" },
-        types: { type: "string", description: '（可选）POI 类型，如"餐饮服务"、"加油站"' },
-        citylimit: { type: "string", description: "（可选）是否强制限定在指定城市内搜索，true/false，默认 false" },
+        types: { type: "string", description: '（可选）POI 类型代码，多个用"|"分隔，如"050100|050200"' },
+        region: { type: "string", description: "（可选）搜索区划，增加指定区域内数据召回权重，可填 citycode、adcode 或城市名（如北京市）" },
+        city_limit: { type: "string", description: "（可选）是否严格限定在 region 指定区域内搜索，true/false，默认 false" },
+        show_fields: { type: "string", description: '（可选）额外返回字段，多个用","分隔。可选：business（营业时间/评分/电话）、children（子POI）、indoor（室内地图）、navi（导航入口坐标）、photos（图片）' },
         page_num: { type: "string", description: "（可选）页码，默认 1" },
         page_size: { type: "string", description: "（可选）每页结果数，默认 10，最大 25" },
       },
       required: ["keywords"],
     },
   },
-  // 6. POI 周边搜索
+  // 6. POI 周边搜索（搜索 2.0，v5）
   {
     name: "maps_around_search",
-    description: "以某坐标为中心，在指定半径内搜索周边 POI。",
+    description: "以某坐标为中心，在指定半径内搜索周边 POI。（搜索POI 2.0，v5接口）",
     inputSchema: {
       type: "object",
       properties: {
         location: { type: "string", description: '中心点坐标，格式"经度,纬度"' },
         keywords: { type: "string", description: "（可选）搜索关键词" },
-        types: { type: "string", description: "（可选）POI 类型" },
-        radius: { type: "string", description: "（可选）搜索半径，单位米，默认 1000，最大 50000" },
+        types: { type: "string", description: '（可选）POI 类型代码，多个用"|"分隔' },
+        radius: { type: "string", description: "（可选）搜索半径，单位米，默认 5000，最大 50000" },
+        sortrule: { type: "string", description: "（可选）排序规则：distance（按距离，默认）、weight（综合排序）" },
+        region: { type: "string", description: "（可选）搜索区划，增加指定区域内数据召回权重" },
+        city_limit: { type: "string", description: "（可选）是否严格限定在 region 区域内，true/false，默认 false" },
+        show_fields: { type: "string", description: '（可选）额外返回字段，多个用","分隔。可选：business、children、indoor、navi、photos' },
         page_num: { type: "string", description: "（可选）页码，默认 1" },
         page_size: { type: "string", description: "（可选）每页结果数，默认 10，最大 25" },
       },
       required: ["location"],
     },
   },
-  // 7. POI 详情
+  // 7. POI 详情（搜索 2.0，v5）
   {
     name: "maps_search_detail",
-    description: "根据 POI ID 查询详细信息，包括地址、电话、营业时间、照片等。",
+    description: "根据 POI ID 查询详细信息，包括地址、电话、营业时间、照片等。支持一次传入多个 ID。（搜索POI 2.0，v5接口）",
     inputSchema: {
       type: "object",
       properties: {
-        id: { type: "string", description: "POI ID，由关键词搜索或周边搜索返回" },
+        id: { type: "string", description: 'POI ID，由关键词搜索或周边搜索返回；支持多个，用"|"分隔，最多 10 个' },
+        show_fields: { type: "string", description: '（可选）额外返回字段，多个用","分隔。可选：business（营业时间/评分/电话）、children（子POI）、indoor（室内地图）、navi（导航入口坐标）、photos（图片）' },
       },
       required: ["id"],
     },
@@ -244,29 +250,37 @@ async function handleWeather(args: Args) {
 }
 
 async function handleTextSearch(args: Args) {
-  return amapGet("/v3/place/text", {
+  return amapGet("/v5/place/text", {
     keywords: args.keywords,
-    city: args.city ?? "",
     types: args.types ?? "",
-    citylimit: args.citylimit ?? "false",
+    region: args.region ?? "",
+    city_limit: args.city_limit ?? "",
+    show_fields: args.show_fields ?? "",
     page_num: args.page_num ?? "1",
     page_size: args.page_size ?? "10",
   });
 }
 
 async function handleAroundSearch(args: Args) {
-  return amapGet("/v3/place/around", {
+  return amapGet("/v5/place/around", {
     location: args.location,
     keywords: args.keywords ?? "",
     types: args.types ?? "",
-    radius: args.radius ?? "1000",
+    radius: args.radius ?? "5000",
+    sortrule: args.sortrule ?? "",
+    region: args.region ?? "",
+    city_limit: args.city_limit ?? "",
+    show_fields: args.show_fields ?? "",
     page_num: args.page_num ?? "1",
     page_size: args.page_size ?? "10",
   });
 }
 
 async function handleSearchDetail(args: Args) {
-  return amapGet("/v3/place/detail", { id: args.id });
+  return amapGet("/v5/place/detail", {
+    id: args.id,
+    show_fields: args.show_fields ?? "",
+  });
 }
 
 async function handleDriving(args: Args) {
