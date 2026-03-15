@@ -1,0 +1,24 @@
+{
+  "name": "amap-maps-mcp",
+  "version": "1.0.0",
+  "description": "高德地图 Web Service API MCP Server，基于路径规划 2.0（v5 接口），完整参数支持",
+  "type": "module",
+  "main": "build/index.js",
+  "bin": {
+    "amap-maps-mcp": "build/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "tsx": "^4.0.0",
+    "@types/node": "^22.0.0"
+  },
+  "keywords": ["mcp", "amap", "gaode", "maps", "高德地图", "model-context-protocol"],
+  "license": "MIT"
+}
